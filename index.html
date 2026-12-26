@@ -35,6 +35,8 @@ h1{font-size:clamp(38px,6vw,62px);font-weight:900;line-height:1.12;letter-spacin
 h1 .y{color:var(--yellow)}
 .hero p{color:#CBD8EA;font-size:19px;max-width:540px;margin:18px 0 28px}
 .hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:660px}
+.hero-actions .btn{justify-content:center;text-align:center;padding:12px 10px;min-height:52px;line-height:1.25}
 .portrait{position:relative;width:min(278px,100%);justify-self:end}
 .portrait img{width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:center 22%;border-radius:24px;border:3px solid var(--yellow);display:block;box-shadow:14px 14px 0 rgba(250,204,21,.28),0 24px 44px rgba(0,0,0,.38)}
 .portrait .tag{position:absolute;bottom:14px;inset-inline-start:14px;background:#fff;color:var(--navy);font-weight:900;font-size:14px;padding:7px 14px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -89,6 +91,8 @@ footer{background:#071527;color:#8FA3BC;padding:30px 0 96px;text-align:center;fo
  .chip{font-size:11px;padding:4px 10px;margin-bottom:12px}
  .hero-cta{gap:8px}
  .hero-cta .btn{padding:10px 15px;font-size:14px}
+ .hero-actions{grid-template-columns:1fr;gap:8px}
+ .hero-actions .btn{width:100%;padding:10px 12px;min-height:48px}
  .stats{grid-template-columns:repeat(2,1fr)}
  .cards,.step-grid,.reviews{grid-template-columns:1fr}
  .mobile-cta{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:60;background:#fff;border-top:1px solid #E6EDF5;padding:10px 14px;gap:10px}
@@ -113,7 +117,7 @@ footer{background:#071527;color:#8FA3BC;padding:30px 0 96px;text-align:center;fo
     <span class="chip">📍 מלמד באזור חיפה והסביבה</span>
     <h1>ללמוד לנהוג בביטחון,<br><span class="y">ובקצב שלך.</span></h1>
     <p>נעים להכיר, אני עידן. אצלי תמצאו שילוב של סבלנות אין־קץ, יחס אישי בגובה העיניים ושיטות לימוד מתקדמות. הדרך הבטוחה שלכם לרישיון ולעצמאות מתחילה ממש כאן.</p>
-    <div class="hero-cta">
+    <div class="hero-cta hero-actions">
       <a class="btn btn-wa" href="https://wa.me/972544432229?text=%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A2%D7%99%D7%93%D7%9F%2C%20%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%93%D7%A8%D7%9A%20%D7%94%D7%90%D7%AA%D7%A8" target="_blank" rel="noopener">דברו איתי ב־WhatsApp</a>
       <a class="btn btn-ghost" href="tel:0544432229">חייגו: <span dir="ltr">054-443-2229</span></a>
       <a class="btn btn-yellow" href="theory.html">📚 לימוד תיאוריה</a>
