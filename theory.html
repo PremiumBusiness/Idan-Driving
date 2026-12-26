@@ -777,17 +777,63 @@ function showScreen(name) {
   window.scrollTo(0, 0);
 }
 
+/* תמונות השאלות נטענות מהכתובת המקורית המדויקת ב-gov.il, כדי שהאפליקציה
+   תעבוד גם כקובץ HTML יחיד (למשל theory.html ב-GitHub Pages) בלי תיקיית
+   assets/. התיקייה (tq_pic_01/02/03) משתנה מתמונה לתמונה; המיפוי שלמטה
+   נשלף מרשומות המקור ב-data.gov.il (מאגר tqhe) ואומת: כל 443 קבצי התמונה
+   הייחודיים מחזירים JPEG תקין מהכתובת המדויקת שלהם (כולל שאלה 880:
+   tq_pic_02/TQ_PIC_3880.jpg, ושאלה 574 שההפניה שלה במקור שבורה ושוחזרה
+   ל-tq_pic_02/TQ_PIC_3574.jpg). אם הכתובת המדויקת נכשלת, imgFallback מנסה
+   את שאר התיקיות ואז את העותק המקומי, ורק אז מציג הודעת שגיאה. */
+const GOV_IMAGE_FOLDERS = {
+  1: "3012 3015 3018 3046 3079 3082 3084 3085 3091 3093 3094 3105 3106 3108 3110 3111 3112 3113 3114 3115 3116 3120 3132 3138 3139 3144 3147 3153 3154 3155 3158 3160 3176 3179 3180 3181 3182 3183 3184 3185 3186 3188 3190 3205 3207 3208 3210 3211 3214 3215 3216 3225 3227 3242 3280 3310 3355 3356 3358 3359 3360 3361 3362 3363 3365 3367 3368 3369 3370 3371 3372 3373 3375 3376 3377 3378 3380 3381 3382 3383 3384 3385 3386 3387 3389 3390 3391 3393 3394 3395 3396 3397 3400 3402 3403 3404 3405 3407 3409 3411 3413 3414 3415 3416 3418 3419 3420 3423 3426 3428 3430 3432 3434 3435 3436 3439 3441 3443 3445 3447 3448 3449 3451 3453 3456 3459 3461 3462 3464 3466 3468 3470 3471 3473 3475 3478 3482 3483 3484 3486 3490 3491 3492 3493 3494 3495 3497 3499 3501 3503 3504 3505 3507 3508 3509 3511 3512 3513 3517 3519 3522 3523 3524 31007 31022 31036 31073 31078 31123 31204 31219 31237 31269 31276 31278 31307 31321 31348 31387 31390 31391 31467 31477 31501 31507 31519 31535 31556 31569 31570 31572 31607 31637 31638 31652 31671 31672 31688 31711 31723 31729 31731 31760 31769 31799 31801 31802 31803",
+  2: "3527 3528 3530 3531 3537 3538 3539 3540 3541 3544 3545 3548 3549 3550 3552 3556 3557 3560 3562 3564 3567 3568 3571 3572 3574 3575 3576 3577 3578 3579 3580 3581 3582 3583 3585 3586 3590 3593 3595 3597 3598 3599 3600 3601 3602 3603 3605 3607 3608 3609 3616 3618 3622 3623 3624 3625 3627 3628 3630 3631 3632 3633 3634 3635 3636 3639 3640 3641 3642 3643 3644 3647 3649 3650 3651 3652 3656 3657 3658 3659 3661 3662 3663 3664 3666 3667 3669 3670 3672 3674 3675 3676 3677 3679 3680 3682 3683 3684 3685 3690 3694 3697 3698 3699 3700 3701 3702 3703 3704 3705 3706 3707 3708 3709 3710 3711 3712 3714 3715 3716 3717 3718 3719 3720 3721 3724 3725 3726 3727 3728 3729 3730 3745 3759 3769 3770 3771 3774 3776 3784 3785 3786 3787 3794 3796 3815 3826 3832 3839 3878 3879 3880 3881 3882 3883 3884 3885 3887 3888 3889 3892 3895 3896 3898 3899 3900 3901 3902 3904 3905 3906 3907 3909 3910 3911 3912 3913 3914 3915 3917 3919 3921 3922 3924 3925 3926 3928 3929 3931 3932 3933 3936 3937 3938 3939 3940 3941 3942 3943 3944 3945 3946 3947 3948 3949 3952 3953 3955 3956 3957 3958 3960 3962 3963 3966 3967 3968 3970 3971 3972 3973",
+  3: "3673 3974 3975 3976 3977 3978 3979 3980 3981 3982 3983 3984 3985 3986"
+};
+const govFolderByStem = {};
+for (const folder of Object.keys(GOV_IMAGE_FOLDERS)) {
+  for (const stem of GOV_IMAGE_FOLDERS[folder].split(" ")) {
+    govFolderByStem[stem] = Number(folder);
+  }
+}
+function imageCandidates(q) {
+  if (!q || !q.imagePath) return [];
+  const file = q.imagePath.split("/").pop();
+  const stem = file.replace(/^TQ_PIC_/, "").replace(/\.jpg$/i, "");
+  const exact = govFolderByStem[stem];
+  const folders = [...new Set(exact ? [exact, 1, 2, 3] : [1, 2, 3])];
+  const urls = folders.map(f =>
+    "https://www.gov.il/BlobFolder/generalpage/tq_pic_0" + f + "/he/" + file);
+  if (/^https?:\/\//i.test(q.imagePath)) {
+    if (!urls.includes(q.imagePath)) urls.unshift(q.imagePath);
+  } else {
+    urls.push(q.imagePath); /* עותק מקומי — גיבוי אחרון כשקיים */
+  }
+  return urls;
+}
+function imageSrc(q) { return imageCandidates(q)[0] || ""; }
+
 function imageHTML(q) {
   if (!q.imagePath) return "";
+  const candidates = imageCandidates(q);
   return '<div class="qimg-box">' +
-    '<img src="' + esc(q.imagePath) + '" alt="' + esc(q.imageAlt || "תמונה לשאלה") + '"' +
-    ' loading="lazy" data-zoom="1" onerror="imgFallback(this)" />' +
+    '<img src="' + esc(candidates[0]) + '" alt="' + esc(q.imageAlt || "תמונה לשאלה") + '"' +
+    ' loading="lazy" data-zoom="1" data-source-number="' + esc(q.sourceNumber || "") + '"' +
+    ' data-fallbacks="' + esc(candidates.slice(1).join("|")) + '"' +
+    ' onerror="imgFallback(this)" />' +
     '<div class="zoom-hint">לחצו על התמונה להגדלה</div></div>';
 }
 window.imgFallback = function (img) {
+  const rest = (img.dataset.fallbacks || "").split("|").filter(Boolean);
+  if (rest.length) {
+    img.dataset.fallbacks = rest.slice(1).join("|");
+    img.src = rest[0];
+    return;
+  }
   const box = img.closest(".qimg-box");
   if (box) box.innerHTML = '<div class="img-fallback">התמונה לשאלה זו לא נטענה.<br>' +
-    '<span class="small">מספר שאלה במקור: ' + esc(img.alt.replace(/\D/g, "") || "") + '</span></div>';
+    '<span class="small">מספר שאלה במקור: ' +
+    esc(img.dataset.sourceNumber || img.alt.replace(/\D/g, "") || "") + '</span></div>';
 };
 
 function questionHeadHTML(q, metaChips) {
@@ -818,7 +864,8 @@ function optionsHTML(item, mode) {
 }
 
 function preloadImage(q) {
-  if (q && q.imagePath) { const im = new Image(); im.src = q.imagePath; }
+  const src = imageSrc(q);
+  if (src) { const im = new Image(); im.src = src; }
 }
 
 /* ---------- home ---------- */
@@ -1086,7 +1133,7 @@ function renderResults() {
 document.addEventListener("click", ev => {
   const img = ev.target.closest("img[data-zoom]");
   if (img) {
-    $("lightboxImg").src = img.src;
+    $("lightboxImg").src = img.currentSrc || img.src;
     $("lightboxImg").alt = img.alt;
     $("lightbox").classList.add("open");
     $("lightboxClose").focus();
