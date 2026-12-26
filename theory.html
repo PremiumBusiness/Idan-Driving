@@ -207,10 +207,14 @@
   footer a{color:var(--blue)}
   footer .credit{display:block; margin-top:4px; font-size:12px}
   [hidden]{display:none !important}
+  .skip-link{position:absolute;top:-60px;inset-inline-start:16px;z-index:200;background:var(--amber);color:#12263a;font-weight:800;padding:10px 18px;border-radius:0 0 12px 12px;text-decoration:none;transition:top .15s}
+  .skip-link:focus{top:0}
+  .qimg-btn{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
   .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#homeScreen">דילוג לתוכן</a>
 
 <!-- ======= Loading / error ======= -->
 <div id="loadingState" class="state-box" role="status" aria-live="polite">
@@ -225,7 +229,7 @@
 </div>
 
 <!-- ======= Home ======= -->
-<main id="homeScreen" hidden>
+<main id="homeScreen" hidden tabindex="-1">
   <header class="hero">
     <div class="hero-top">
       <a class="back-link" href="./index.html">→ חזרה לאתר של עידן</a>
@@ -304,7 +308,7 @@
 
     <footer>
       עידן - לימוד תיאוריה · הדרך לרשיון מתחילה כאן<br />
-      <a href="./index.html">→ חזרה לאתר של עידן</a>
+      <a href="./index.html">→ חזרה לאתר של עידן</a> · <a href="./accessibility.html">הצהרת נגישות</a>
       <span class="credit">שאלות ותמונות: משרד התחבורה והבטיחות בדרכים, מאגר <bdi>tqhe</bdi> ב־<bdi>data.gov.il</bdi> (<bdi>CC BY</bdi>), הנוסח ללא שינוי.</span>
     </footer>
   </div>
@@ -341,7 +345,7 @@
     <button id="examQuitBtn">יציאה</button>
   </div>
   <div class="wrap">
-    <div class="progress" aria-hidden="true"><i id="examProgress" style="width:0%"></i></div>
+    <div class="progress" role="progressbar" aria-label="התקדמות במבחן" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="examProgressBar"><i id="examProgress" style="width:0%"></i></div>
     <div id="examBody"></div>
     <div class="nav-row">
       <button class="btn btn-plain" id="examPrevBtn">→ השאלה הקודמת</button>
@@ -591,10 +595,11 @@ function imageHTML(q) {
   if (!q.imagePath) return "";
   const candidates = imageCandidates(q);
   return '<div class="qimg-box">' +
+    '<button type="button" class="qimg-btn" aria-label="הגדלת תמונת השאלה">' +
     '<img src="' + esc(candidates[0]) + '" alt="' + esc(q.imageAlt || "תמונה לשאלה") + '"' +
     ' loading="lazy" data-zoom="1" data-source-number="' + esc(q.sourceNumber || "") + '"' +
     ' data-fallbacks="' + esc(candidates.slice(1).join("|")) + '"' +
-    ' onerror="imgFallback(this)" />' +
+    ' onerror="imgFallback(this)" /></button>' +
     '<div class="zoom-hint">לחצו על התמונה להגדלה</div></div>';
 }
 window.imgFallback = function (img) {
@@ -776,6 +781,8 @@ function renderExam() {
   const e = store.exam, item = e.items[e.idx];
   const answered = e.items.filter(i => i.chosen !== null).length;
   $("examProgress").style.width = (answered / e.items.length * 100) + "%";
+  $("examProgressBar").setAttribute("aria-valuenow", String(Math.round(answered / e.items.length * 100)));
+  $("examProgressBar").setAttribute("aria-valuetext", "נענו " + answered + " מתוך " + e.items.length + " שאלות");
   $("answeredCount").textContent = "נענו " + answered + " מתוך " + e.items.length;
   $("examBody").innerHTML =
     questionHeadHTML(item.q,
@@ -822,8 +829,7 @@ function requestSubmit() {
   }
   text += "להגיש בכל זאת?";
   $("confirmText").textContent = text;
-  $("confirmOverlay").classList.add("open");
-  $("confirmBackBtn").focus();
+  openDialog("confirmOverlay", "confirmBackBtn");
 }
 function finishExam() {
   const e = store.exam;
@@ -894,26 +900,53 @@ function renderResults() {
   }).join("");
 }
 
+/* ---------- dialog focus management ---------- */
+let dialogReturnFocus = null;
+function openDialog(id, focusId) {
+  dialogReturnFocus = document.activeElement;
+  $(id).classList.add("open");
+  if (focusId) $(focusId).focus();
+}
+function closeDialog(id) {
+  if (!$(id).classList.contains("open")) return;
+  $(id).classList.remove("open");
+  if (dialogReturnFocus && document.contains(dialogReturnFocus)) dialogReturnFocus.focus();
+  dialogReturnFocus = null;
+}
+function trapTab(ev, overlay) {
+  const focusables = [...overlay.querySelectorAll(
+    'button:not([disabled]), a[href], select, input, [tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.offsetParent !== null);
+  if (!focusables.length) return;
+  const first = focusables[0], last = focusables[focusables.length - 1];
+  if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+  else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+}
+
 /* ---------- lightbox ---------- */
 document.addEventListener("click", ev => {
   const img = ev.target.closest("img[data-zoom]");
   if (img) {
     $("lightboxImg").src = img.currentSrc || img.src;
     $("lightboxImg").alt = img.alt;
-    $("lightbox").classList.add("open");
-    $("lightboxClose").focus();
+    openDialog("lightbox", "lightboxClose");
   }
 });
-$("lightboxClose").addEventListener("click", () => $("lightbox").classList.remove("open"));
+$("lightboxClose").addEventListener("click", () => closeDialog("lightbox"));
 $("lightbox").addEventListener("click", ev => {
-  if (ev.target === $("lightbox")) $("lightbox").classList.remove("open");
+  if (ev.target === $("lightbox")) closeDialog("lightbox");
 });
 
 /* ---------- keyboard ---------- */
 document.addEventListener("keydown", ev => {
   if (ev.key === "Escape") {
-    $("lightbox").classList.remove("open");
-    $("confirmOverlay").classList.remove("open");
+    closeDialog("lightbox");
+    closeDialog("confirmOverlay");
+    return;
+  }
+  if (ev.key === "Tab") {
+    if ($("lightbox").classList.contains("open")) trapTab(ev, $("lightbox"));
+    else if ($("confirmOverlay").classList.contains("open")) trapTab(ev, $("confirmOverlay"));
     return;
   }
   if ($("lightbox").classList.contains("open") ||
@@ -977,10 +1010,9 @@ $("examFlagBtn").addEventListener("click", () => {
   item.flagged = !item.flagged; renderExam();
 });
 $("submitExamBtn").addEventListener("click", requestSubmit);
-$("confirmBackBtn").addEventListener("click", () =>
-  $("confirmOverlay").classList.remove("open"));
+$("confirmBackBtn").addEventListener("click", () => closeDialog("confirmOverlay"));
 $("confirmSubmitBtn").addEventListener("click", () => {
-  $("confirmOverlay").classList.remove("open"); finishExam();
+  closeDialog("confirmOverlay"); finishExam();
 });
 $("examQuitBtn").addEventListener("click", () => {
   if (store.exam) clearInterval(store.exam.interval);
