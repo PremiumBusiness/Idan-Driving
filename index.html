@@ -41,6 +41,9 @@ h1 .y{color:var(--yellow)}
 .learn-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:600px;margin-top:12px}
 .learn-actions .btn{justify-content:center;text-align:center;padding:10px 8px;min-height:48px;line-height:1.25;font-size:15px;white-space:nowrap}
 .btn-signs{background:#fff;color:var(--navy);border:2px solid var(--yellow)}
+.share-actions{max-width:600px;margin-top:12px}
+.btn-share{width:100%;justify-content:center;text-align:center;padding:10px 8px;min-height:48px;line-height:1.25;font-size:15px;background:transparent;color:#fff;border:2px solid #7DD3FC;cursor:pointer;font-family:inherit}
+.btn-share svg{flex:none}
 .hero-actions .btn{justify-content:center;text-align:center;padding:10px 8px;min-height:48px;line-height:1.25;font-size:15px;white-space:nowrap}
 .portrait{position:relative;width:min(278px,100%);justify-self:end}
 .portrait img{width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:center 22%;border-radius:24px;border:3px solid var(--yellow);display:block;box-shadow:14px 14px 0 rgba(250,204,21,.28),0 24px 44px rgba(0,0,0,.38)}
@@ -146,7 +149,11 @@ footer a{color:#CBD8EA;text-decoration:underline}
     <div class="learn-actions">
       <a class="btn btn-yellow" href="theory.html"><span aria-hidden="true">📚</span> לימוד תיאוריה</a>
       <a class="btn btn-signs" href="signs.html"><span aria-hidden="true">🚦</span> לוח התמרורים</a>
-    </div></div></div>
+    </div>
+    <div class="share-actions">
+      <button type="button" class="btn btn-share" id="share-btn" aria-label="שתף את פרטי עידן אבוחצירה, מורה נהיגה בחיפה, עם חבר"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>שתף עם חבר</button>
+    </div>
+  </div></div>
 
 <div class="wrap"><div class="stats">
   <div class="stat"><b>98%</b><span>מעבר טסטים</span></div>
@@ -266,6 +273,17 @@ function updateMobileCta(){
 window.addEventListener('scroll',updateMobileCta,{passive:true});
 window.addEventListener('resize',updateMobileCta);
 updateMobileCta();
+const shareBtn=document.getElementById('share-btn');
+if(shareBtn)shareBtn.addEventListener('click',async()=>{
+  const title='עידן אבוחצירה - מורה נהיגה בחיפה';
+  const text='מחפש מורה נהיגה בחיפה והסביבה? עידן אבוחצירה - לימוד נהיגה בביטחון ובקצב שלך. טלפון: 054-443-2229';
+  const url='https://www.idan-driving.co.il/';
+  if(navigator.share){
+    try{await navigator.share({title,text,url});}catch(e){/* המשתמש ביטל את השיתוף */}
+  }else{
+    window.open('https://wa.me/?text='+encodeURIComponent(text+'\n'+url),'_blank','noopener');
+  }
+});
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5069771d271645be987293778eba0e0d"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
