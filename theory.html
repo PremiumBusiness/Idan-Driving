@@ -338,7 +338,7 @@
 <section id="examScreen" hidden aria-labelledby="examTitle">
   <div class="topbar">
     <span class="title" id="examTitle">מבחן תיאוריה</span>
-    <span class="timer" id="timerDisplay" aria-label="זמן שחלף">00:00</span>
+    <span class="timer" id="timerDisplay" aria-label="זמן נותר למבחן">40:00</span>
     <button id="timerPauseBtn" aria-pressed="false">⏸ השהה</button>
     <button id="timerToggleBtn" aria-pressed="true">הסתר שעון</button>
     <span class="spacer"></span>
@@ -774,8 +774,14 @@ function fmtTime(ms) {
   const s = Math.floor(ms / 1000);
   return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 }
+const EXAM_LIMIT_MS = 40*60*1000;
 function tickTimer() {
-  if (store.exam) $("timerDisplay").textContent = fmtTime(examElapsed());
+  if (!store.exam) return;
+  const left = EXAM_LIMIT_MS - examElapsed();
+  const d = $("timerDisplay");
+  d.textContent = fmtTime(Math.max(0,left));
+  d.style.color = left <= 5*60*1000 ? "#c62828" : "";
+  if (left <= 0 && !store.exam.timeUp) { store.exam.timeUp = true; finishExam(); }
 }
 function renderExam() {
   const e = store.exam, item = e.items[e.idx];
