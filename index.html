@@ -37,7 +37,10 @@ h1{font-size:clamp(38px,6vw,62px);font-weight:900;line-height:1.12;letter-spacin
 h1 .y{color:var(--yellow)}
 .hero p{color:#CBD8EA;font-size:19px;max-width:540px;margin:18px 0 28px}
 .hero-cta{display:flex;gap:12px;flex-wrap:wrap}
-.hero-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:600px;margin-top:26px}
+.hero-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:600px;margin-top:26px}
+.learn-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:600px;margin-top:12px}
+.learn-actions .btn{justify-content:center;text-align:center;padding:10px 8px;min-height:48px;line-height:1.25;font-size:15px;white-space:nowrap}
+.btn-signs{background:#fff;color:var(--navy);border:2px solid var(--yellow)}
 .hero-actions .btn{justify-content:center;text-align:center;padding:10px 8px;min-height:48px;line-height:1.25;font-size:15px;white-space:nowrap}
 .portrait{position:relative;width:min(278px,100%);justify-self:end}
 .portrait img{width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:center 22%;border-radius:24px;border:3px solid var(--yellow);display:block;box-shadow:14px 14px 0 rgba(250,204,21,.28),0 24px 44px rgba(0,0,0,.38)}
@@ -94,12 +97,15 @@ footer{background:#071527;color:#8FA3BC;padding:30px 0 96px;text-align:center;fo
  .chip{font-size:11px;padding:4px 10px;margin-bottom:12px}
  .hero-cta{gap:8px}
  .hero-cta .btn{padding:10px 15px;font-size:14px}
- .hero-actions{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+ .hero-actions{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:20px}
+ .learn-actions{gap:8px;margin-top:10px}
+ .learn-actions .btn{width:100%;padding:9px 4px;font-size:14px}
  .hero-actions .btn{width:100%;padding:9px 4px;min-height:44px;font-size:14px}
  .hero-actions .lbl-extra{display:none}
  .stats{grid-template-columns:repeat(2,1fr)}
  .cards,.step-grid,.reviews{grid-template-columns:1fr}
- .mobile-cta{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:60;background:#fff;border-top:1px solid #E6EDF5;padding:10px 14px;gap:10px}
+ .mobile-cta{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:60;background:#fff;border-top:1px solid #E6EDF5;padding:10px 14px;gap:10px;transform:translateY(110%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .25s ease,opacity .25s ease,visibility .25s}
+ .mobile-cta.show{transform:none;opacity:1;visibility:visible;pointer-events:auto}
  .mobile-cta a{flex:1;text-align:center;justify-content:center}
 }
 @media(max-width:380px){.hero-grid{grid-template-columns:minmax(0,1fr) 104px}.portrait{width:104px}h1{font-size:25px}}
@@ -136,7 +142,10 @@ footer a{color:#CBD8EA;text-decoration:underline}
 </div><div class="wrap"><div class="hero-cta hero-actions">
       <a class="btn btn-wa" href="https://wa.me/972544432229?text=%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A2%D7%99%D7%93%D7%9F%2C%20%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%93%D7%A8%D7%9A%20%D7%94%D7%90%D7%AA%D7%A8" target="_blank" rel="noopener" aria-label="שליחת הודעת WhatsApp לעידן (נפתח בחלון חדש)"><span class="lbl-extra">דברו איתי ב־</span>WhatsApp</a>
       <a class="btn btn-ghost" href="tel:0544432229" aria-label="חייגו 054-443-2229">חייגו<span class="lbl-extra">: <span dir="ltr">054-443-2229</span></span></a>
+    </div>
+    <div class="learn-actions">
       <a class="btn btn-yellow" href="theory.html"><span aria-hidden="true">📚</span> לימוד תיאוריה</a>
+      <a class="btn btn-signs" href="signs.html"><span aria-hidden="true">🚦</span> לוח התמרורים</a>
     </div></div></div>
 
 <div class="wrap"><div class="stats">
@@ -221,7 +230,7 @@ footer a{color:#CBD8EA;text-decoration:underline}
 
 <footer>עידן אבוחצירה · מורה לנהיגה בחיפה והסביבה · <a href="tel:0544432229" aria-label="חייגו 054-443-2229"><span dir="ltr">054-443-2229</span></a> · <a href="accessibility.html">הצהרת נגישות</a></footer>
 
-<div class="mobile-cta">
+<div class="mobile-cta" id="mobile-cta" aria-hidden="true" inert>
   <a class="btn btn-wa" href="https://wa.me/972544432229" target="_blank" rel="noopener" aria-label="שליחת הודעת WhatsApp לעידן (נפתח בחלון חדש)">WhatsApp</a>
   <a class="btn btn-yellow" href="tel:0544432229">חייגו עכשיו</a>
 </div>
@@ -246,6 +255,17 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')close();
   else if(e.key==='Tab'){e.preventDefault();lbClose.focus();}
 });
+const mobileCta=document.getElementById('mobile-cta'),heroEl=document.querySelector('.hero');
+function updateMobileCta(){
+  const threshold=heroEl?heroEl.offsetTop+heroEl.offsetHeight-100:600;
+  const show=window.scrollY>threshold;
+  mobileCta.classList.toggle('show',show);
+  mobileCta.toggleAttribute('inert',!show);
+  mobileCta.setAttribute('aria-hidden',String(!show));
+}
+window.addEventListener('scroll',updateMobileCta,{passive:true});
+window.addEventListener('resize',updateMobileCta);
+updateMobileCta();
 </script>
 </body>
 </html>
