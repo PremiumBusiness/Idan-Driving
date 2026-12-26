@@ -276,7 +276,7 @@ updateMobileCta();
 const shareBtn=document.getElementById('share-btn');
 if(shareBtn)shareBtn.addEventListener('click',async()=>{
   const title='עידן אבוחצירה - מורה נהיגה בחיפה';
-  const text='מחפש מורה נהיגה בחיפה והסביבה? עידן אבוחצירה - לימוד נהיגה בביטחון ובקצב שלך. טלפון: 054-443-2229';
+  const text='מחפש מורה נהיגה בחיפה והסביבה?\nעידן אבוחצירה - לימוד נהיגה בביטחון ובקצב שלך.\n\n📞 054-443-2229\n\n🌐 האתר:';
   const url='https://www.idan-driving.co.il/';
   if(navigator.share){
     try{await navigator.share({title,text,url});}catch(e){/* המשתמש ביטל את השיתוף */}
