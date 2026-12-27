@@ -38,9 +38,10 @@ h1 .y{color:var(--yellow)}
 .hero p{color:#CBD8EA;font-size:19px;max-width:540px;margin:18px 0 28px}
 .hero-cta{display:flex;gap:12px;flex-wrap:wrap}
 .hero-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:600px;margin-top:26px}
-.learn-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:600px;margin-top:12px}
+.learn-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:760px;margin-top:12px}
 .learn-actions .btn{justify-content:center;text-align:center;padding:10px 8px;min-height:48px;line-height:1.25;font-size:15px;white-space:nowrap}
 .btn-signs{background:#fff;color:var(--navy);border:2px solid var(--yellow)}
+.btn-laws{background:#DBEAFE;color:var(--navy);border:2px solid #93C5FD}
 .share-actions{max-width:600px;margin-top:12px}
 .btn-share{width:100%;justify-content:center;text-align:center;padding:10px 8px;min-height:48px;line-height:1.25;font-size:15px;background:transparent;color:#fff;border:2px solid #7DD3FC;cursor:pointer;font-family:inherit}
 .btn-share svg{flex:none}
@@ -101,8 +102,9 @@ footer{background:#071527;color:#8FA3BC;padding:30px 0 96px;text-align:center;fo
  .hero-cta{gap:8px}
  .hero-cta .btn{padding:10px 15px;font-size:14px}
  .hero-actions{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:20px}
- .learn-actions{gap:8px;margin-top:10px}
+ .learn-actions{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
  .learn-actions .btn{width:100%;padding:9px 4px;font-size:14px}
+ .learn-actions .btn-laws{grid-column:span 2}
  .hero-actions .btn{width:100%;padding:9px 4px;min-height:44px;font-size:14px}
  .hero-actions .lbl-extra{display:none}
  .stats{grid-template-columns:repeat(2,1fr)}
@@ -128,7 +130,7 @@ footer a{color:#CBD8EA;text-decoration:underline}
     <svg width="46" height="46" viewBox="0 0 140 140" aria-hidden="true"><rect x="4" y="4" width="132" height="132" rx="34" fill="#fff"/><path d="M36 106 C36 68,64 84,78 58 C90 37,94 33,110 33" fill="none" stroke="#0B1F3A" stroke-width="14" stroke-linecap="round"/><path d="M36 106 C36 68,64 84,78 58 C90 37,94 33,110 33" fill="none" stroke="#FACC15" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 14"/><circle cx="110" cy="33" r="11" fill="#FACC15" stroke="#fff" stroke-width="4"/></svg>
     <span>עידן אבוחצירה<small>מורה לנהיגה · חיפה והסביבה</small></span>
   </a>
-  <nav><a href="#why">למה עידן</a><a href="#how">איך מתחילים</a><a href="theory.html">לימוד תיאוריה</a><a href="signs.html">לוח התמרורים</a><a href="#gallery">גלריית האלופים</a><a href="#reviews">המלצות</a></nav>
+  <nav><a href="#why">למה עידן</a><a href="#how">איך מתחילים</a><a href="theory.html">לימוד תיאוריה</a><a href="signs.html">לוח התמרורים</a><a href="laws.html">לוח חוקי התנועה</a><a href="#gallery">גלריית האלופים</a><a href="#reviews">המלצות</a></nav>
 </div></header>
 
 <main id="top" tabindex="-1">
@@ -149,6 +151,7 @@ footer a{color:#CBD8EA;text-decoration:underline}
     <div class="learn-actions">
       <a class="btn btn-yellow" href="theory.html"><span aria-hidden="true">📚</span> לימוד תיאוריה</a>
       <a class="btn btn-signs" href="signs.html"><span aria-hidden="true">🚦</span> לוח התמרורים</a>
+      <a class="btn btn-laws" href="laws.html"><span aria-hidden="true">⚖️</span> לוח חוקי התנועה</a>
     </div>
     <div class="share-actions">
       <button type="button" class="btn btn-share" id="share-btn" aria-label="שתף את פרטי עידן אבוחצירה, מורה נהיגה בחיפה, עם חבר"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>שתף עם חבר</button>
