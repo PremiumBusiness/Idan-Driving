@@ -132,12 +132,26 @@ function render(){
   emptyEl.hidden=list.length>0;
   grid.innerHTML=list.map(s=>{
     const i=SIGNS.indexOf(s);
-    const img=s.f?`<img src="${IMGS[s.f]}" alt="תמרור ${esc(s.n)}: ${esc(s.name)}" loading="lazy">`
+    const img=s.f?`<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-f="${esc(s.f)}" alt="תמרור ${esc(s.n)}: ${esc(s.name)}" decoding="async">`
                  :`<div class="noimg" aria-hidden="true"><span>${esc(s.n)}</span><small>אין תמונה בלוח</small></div>`;
     return `<button class="card" data-i="${i}" aria-label="תמרור ${esc(s.n)}: ${esc(s.name)}. לחצו להסבר מלא">
       <span class="num">${esc(s.n)}</span>${img}<span class="nm">${esc(s.name)}</span></button>`;
   }).join('');
   grid.querySelectorAll('.card').forEach(b=>b.addEventListener('click',()=>openModal(+b.dataset.i,b)));
+  loadCardImages();
+}
+// טעינה מדורגת מבוקרת: loading="lazy" על מאות תמונות base64 גרם לחלקן להישאר ריקות בכרטיס.
+// כאן ה-src נקבע רק כשהכרטיס מתקרב למסך (או מיד לראשונים), כך שכל תמונה נראית נטענת בוודאות.
+let imgObserver=null;
+function setImgSrc(img){if(img&&!img.dataset.done&&img.dataset.f&&IMGS[img.dataset.f]){img.dataset.done='1';img.src=IMGS[img.dataset.f];}}
+function loadCardImages(){
+  const imgs=[...grid.querySelectorAll('img[data-f]')];
+  if(imgObserver)imgObserver.disconnect();
+  if(!('IntersectionObserver' in window)){imgs.forEach(setImgSrc);return;}
+  imgObserver=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){setImgSrc(e.target);imgObserver.unobserve(e.target);}});
+  },{rootMargin:'1500px 0px'});
+  imgs.forEach((img,i)=>{if(i<30)setImgSrc(img);else imgObserver.observe(img);});
 }
 document.getElementById('q').addEventListener('input',e=>{query=e.target.value;render();});
 const bg=document.getElementById('modalBg'),closeBtn=document.getElementById('mClose');
